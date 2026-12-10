@@ -7,6 +7,7 @@ import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
 import { Loader2, Sparkles, Check, X, Link as LinkIcon, Bot, Calendar, ClipboardList, ChevronRight, Send } from "lucide-react"
 import { createProfile, checkSlugAvailability, createRecipient } from "@/lib/api"
+import { supabase } from "@/lib/supabase"
 import { cn } from "@/lib/utils"
 
 interface SetupModalProps {
@@ -87,9 +88,14 @@ export function SetupModal({ isOpen, onComplete }: SetupModalProps) {
     setTelegramStatus("idle")
     try {
       await createRecipient({ nome: "Admin Principal", chatID }, perfilCriado.id)
+      const { data: { session } } = await supabase.auth.getSession()
+      if (!session) throw new Error("Sessão expirada. Faça login novamente.")
       const res = await fetch('/api/telegram/test', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${session.access_token}`,
+        },
         body: JSON.stringify({ userId: perfilCriado.id }),
       })
       if (res.ok) {

@@ -1,17 +1,40 @@
 import { NextResponse } from 'next/server';
 import { supabaseAdmin } from '@/lib/supabaseAdmin';
-import { getProfile } from '@/lib/api';
+import { createClient } from '@supabase/supabase-js';
 
+/**
+ * Upload da logo do estúdio.
+ * Exige sessão: o usuário é identificado pelo token de acesso
+ * (header Authorization), NUNCA pelo `userId` vindo do formulário —
+ * antes, qualquer pessoa podia enviar arquivos se passando por
+ * qualquer usuário. O arquivo é salvo com o id da sessão.
+ */
 export async function POST(request: Request) {
   try {
-    const formData = await request.formData();
-    const userId = formData.get('userId') as string | null;
-    const file = formData.get('file') as File | null;
-
-    if (!userId) {
+    const authHeader = request.headers.get('authorization');
+    if (!authHeader) {
       return NextResponse.json({ error: 'Não autorizado' }, { status: 401 });
     }
-    
+
+    const token = authHeader.replace('Bearer ', '');
+    const supabaseAuthClient = createClient(
+      process.env.NEXT_PUBLIC_SUPABASE_URL || '',
+      process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || '',
+    );
+    const {
+      data: { user },
+      error: authError,
+    } = await supabaseAuthClient.auth.getUser(token);
+
+    if (authError || !user) {
+      return NextResponse.json({ error: 'Não autorizado' }, { status: 401 });
+    }
+
+    const userId = user.id;
+
+    const formData = await request.formData();
+    const file = formData.get('file') as File | null;
+
     if (!file) {
       return NextResponse.json({ error: 'Nenhum arquivo enviado' }, { status: 400 });
     }

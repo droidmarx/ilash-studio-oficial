@@ -245,12 +245,15 @@ export function SettingsModal({
 
     setUploadingLogo(true)
     try {
+      const { data: { session } } = await supabase.auth.getSession()
+      if (!session) throw new Error("Sessão expirada. Faça login novamente.")
+
       const formData = new FormData()
       formData.append('file', file)
-      formData.append('userId', perfil.id!)
 
       const res = await fetch('/api/upload/logo', {
         method: 'POST',
+        headers: { Authorization: `Bearer ${session.access_token}` },
         body: formData
       })
 
@@ -307,9 +310,14 @@ export function SettingsModal({
     // Validação de botToken removida pois o token é gerencial no servidor
     setTestingToken(true)
     try {
+      const { data: { session } } = await supabase.auth.getSession()
+      if (!session) throw new Error("Sessão expirada. Faça login novamente.")
       const res = await fetch('/api/telegram/test', {
         method: 'POST',
-        headers: { 'Content-Type': 'application/json' },
+        headers: {
+          'Content-Type': 'application/json',
+          Authorization: `Bearer ${session.access_token}`,
+        },
         body: JSON.stringify({ userId: perfil.id }),
       })
       if (res.ok) {

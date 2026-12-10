@@ -2,37 +2,40 @@
 import { NextResponse } from 'next/server';
 import { getTelegramToken } from '@/lib/api';
 import { supabaseAdmin } from '@/lib/supabaseAdmin';
-import { 
-  parseISO, 
-  parse, 
-  isValid, 
-  isSameDay, 
-  subHours, 
-  format, 
-  isSameMonth, 
-  startOfWeek, 
-  endOfWeek, 
+import {
+  parseISO,
+  parse,
+  isValid,
+  isSameDay,
+  format,
+  isSameMonth,
+  startOfWeek,
+  endOfWeek,
   isWithinInterval,
   addMonths
 } from 'date-fns';
+import { toZonedTime } from 'date-fns-tz';
 import { ptBR } from 'date-fns/locale';
 
 export const dynamic = 'force-dynamic';
 
-// Busca o userId pelo token do bot recebido na mensagem
-async function getUserIdByToken(token: string): Promise<string | null> {
-  const { data, error } = await supabaseAdmin
-    .from('configuracoes')
-    .select('user_id')
-    .eq('nome', 'SYSTEM_TOKEN')
-    .eq('valor', token)
-    .maybeSingle();
-  
-  if (error || !data) return null;
-  return data.user_id;
-}
-
 export async function POST(request: Request) {
+  // Validação do segredo do webhook: o Telegram envia o header
+  // X-Telegram-Bot-Api-Secret-Token quando o webhook foi registrado
+  // com secret_token (ver setTelegramWebhook). Sem o segredo
+  // configurado, aceitamos sem validar (compatibilidade) e avisamos
+  // no log — configure TELEGRAM_WEBHOOK_SECRET na Vercel e registre
+  // o webhook novamente com o segredo.
+  const webhookSecret = process.env.TELEGRAM_WEBHOOK_SECRET;
+  if (webhookSecret) {
+    const provided = request.headers.get('x-telegram-bot-api-secret-token');
+    if (!provided || provided !== webhookSecret) {
+      return NextResponse.json({ ok: false }, { status: 403 });
+    }
+  } else {
+    console.warn('[Telegram Webhook] TELEGRAM_WEBHOOK_SECRET não configurado — updates aceitos sem validação de segredo.');
+  }
+
   try {
     const body = await request.json();
     
@@ -122,7 +125,7 @@ export async function POST(request: Request) {
     const { data: clientsData } = await supabaseAdmin.from('agendamentos').select('*').eq('user_id', userId).order('data', { ascending: true });
     const clients = clientsData ? clientsData.map(mapToClient) : [];
 
-    const nowBrasilia = subHours(new Date(), 3);
+    const nowBrasilia = toZonedTime(new Date(), 'America/Sao_Paulo');
 
     let responseMessage = "";
 

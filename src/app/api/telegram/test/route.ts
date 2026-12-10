@@ -1,10 +1,38 @@
 import { NextResponse } from 'next/server';
 import { getTelegramToken } from '@/lib/api';
 import { supabaseAdmin } from '@/lib/supabaseAdmin';
+import { createClient } from '@supabase/supabase-js';
+
+/**
+ * Teste de conexão do bot do Telegram.
+ * Exige sessão: só o próprio usuário logado pode disparar mensagens
+ * de teste para os SEUS destinatários. Antes, qualquer POST com um
+ * userId arbitrário disparava mensagens para os destinatários dele.
+ */
 export async function POST(request: Request) {
   try {
-    const { userId } = await request.json();
-    
+    const authHeader = request.headers.get('authorization');
+    if (!authHeader) {
+      return NextResponse.json({ error: 'Não autorizado' }, { status: 401 });
+    }
+
+    const sessionToken = authHeader.replace('Bearer ', '');
+    const supabaseAuthClient = createClient(
+      process.env.NEXT_PUBLIC_SUPABASE_URL || '',
+      process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY || '',
+    );
+    const {
+      data: { user },
+      error: authError,
+    } = await supabaseAuthClient.auth.getUser(sessionToken);
+
+    if (authError || !user) {
+      return NextResponse.json({ error: 'Não autorizado' }, { status: 401 });
+    }
+
+    // O alvo é sempre o usuário da sessão — o userId do corpo é ignorado.
+    const userId = user.id;
+
     // O token agora é global
     const token = await getTelegramToken();
     
@@ -55,8 +83,8 @@ export async function POST(request: Request) {
       if (res.ok) {
         successCount++;
       } else {
-        const errData = await res.json();
-        errors.push(`Erro para ${admin.nome} (ID: ${admin.chatID}): ${errData.description}`);
+        const errData = await res.json().catch(() => ({}));
+        errors.push(`Erro para ${admin.nome}: ${errData.description || 'falha ao enviar'}`);
       }
     }
 

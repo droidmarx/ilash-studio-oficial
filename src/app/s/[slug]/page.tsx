@@ -1,18 +1,12 @@
 "use client"
 
 import { useState, useRef, useEffect, use } from "react"
-import { 
-  createClient, 
-  getWorkingHours, 
-  getVacationMode, 
-  getTechniques, 
-  getProfileBySlug,
-  WorkingHours, 
-  VacationMode, 
+import {
+  WorkingHours,
+  VacationMode,
   defaultTechniques,
   Perfil
 } from "@/lib/api"
-import { notifyAppointmentChange } from "@/app/actions/notifications"
 import { Button } from "@/components/ui/button"
 import { Input } from "@/components/ui/input"
 import { Label } from "@/components/ui/label"
@@ -55,6 +49,8 @@ export default function DynamicBookingPage({ params }: { params: Promise<{ slug:
   const [step, setStep] = useState(1)
   const [loading, setLoading] = useState(false)
   const [success, setSuccess] = useState(false)
+  const [submitError, setSubmitError] = useState<string | null>(null)
+  const [perfilError, setPerfilError] = useState<string | null>(null)
   const [formData, setFormData] = useState({
     nome: "",
     whatsapp: "",
@@ -90,36 +86,32 @@ export default function DynamicBookingPage({ params }: { params: Promise<{ slug:
   
   useEffect(() => {
     async function fetchPerfil() {
-      const p = await getProfileBySlug(slug)
-      setPerfil(p)
-      setPerfilLoading(false)
+      // Perfil e configurações vêm da rota pública do servidor
+      // (/api/public/perfil/[slug]): a cliente é anônima e não pode ler
+      // o banco direto (RLS). Só campos públicos são devolvidos.
+      try {
+        const res = await fetch(`/api/public/perfil/${encodeURIComponent(slug)}`)
+        const data = await res.json().catch(() => null)
+        if (!res.ok || !data?.perfil) {
+          setPerfil(null)
+          setPerfilError(res.status === 404 ? null : 'Não foi possível carregar o estúdio. Verifique sua conexão e tente novamente.')
+          return
+        }
+        setPerfil(data.perfil)
+        setWorkingHours(data.workingHours || null)
+        setVacationMode(data.vacationMode || null)
+        setTechniques(data.techniques || defaultTechniques)
+      } catch (e) {
+        console.error("Erro ao carregar estúdio", e)
+        setPerfil(null)
+        setPerfilError('Não foi possível carregar o estúdio. Verifique sua conexão e tente novamente.')
+      } finally {
+        setPerfilLoading(false)
+        setConfigLoading(false)
+      }
     }
     fetchPerfil()
   }, [slug])
-
-  useEffect(() => {
-    const p = perfil
-    if (!p) return
-    async function fetchConfig() {
-      if (!p) return
-      try {
-        const profileId = p.id;
-        const [wh, vm, tks] = await Promise.all([
-          getWorkingHours(profileId),
-          getVacationMode(profileId),
-          getTechniques(profileId)
-        ])
-        setWorkingHours(wh);
-        setVacationMode(vm);
-        setTechniques(tks);
-      } catch (e) {
-        console.error("Erro ao carregar configurações", e);
-      } finally {
-        setConfigLoading(false);
-      }
-    }
-    fetchConfig();
-  }, [perfil])
 
   useEffect(() => {
     if (perfil) {
@@ -265,24 +257,34 @@ export default function DynamicBookingPage({ params }: { params: Promise<{ slug:
   const handleSubmit = async () => {
     if (!perfil) return
     setLoading(true)
+    setSubmitError(null)
     try {
       const dateTime = `${formData.data}T${formData.hora}`
-      const payload = {
-        nome: formData.nome,
-        whatsapp: formData.whatsapp,
-        servico: formData.servico,
-        tipo: formData.tipo,
-        data: dateTime,
-        observacoes: `Agendamento via link: ${perfil.slug}`,
-        confirmado: false,
-        aniversario: formData.anamnese.dataNascimento,
-        anamnese: formData.anamnese
-      };
-      const newClient = await createClient(payload, perfil.id)
-      await notifyAppointmentChange(newClient, 'Novo', perfil.id)
+      // Agendamento anônimo via rota do servidor: o navegador nunca fala
+      // direto com o banco (a cliente não está logada e o RLS bloquearia).
+      const res = await fetch('/api/public/agendar', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          slug: perfil.slug,
+          nome: formData.nome,
+          whatsapp: formData.whatsapp,
+          servico: formData.servico,
+          tipo: formData.tipo,
+          data: dateTime,
+          observacoes: `Agendamento via link: ${perfil.slug}`,
+          aniversario: formData.anamnese.dataNascimento,
+          anamnese: formData.anamnese,
+        }),
+      })
+      const data = await res.json().catch(() => null)
+      if (!res.ok) {
+        throw new Error(data?.error || 'Não foi possível concluir o agendamento. Tente novamente.')
+      }
       setSuccess(true)
-    } catch (error) {
+    } catch (error: any) {
       console.error("Erro ao agendar", error)
+      setSubmitError(error?.message || 'Não foi possível concluir o agendamento. Tente novamente.')
     } finally {
       setLoading(false)
     }
@@ -302,7 +304,7 @@ export default function DynamicBookingPage({ params }: { params: Promise<{ slug:
         <div className="bg-card/60 backdrop-blur-3xl p-10 rounded-[3rem] border border-primary/30 shadow-2xl space-y-4 max-w-md w-full animate-in zoom-in duration-500">
           <AlertTriangle className="text-primary mx-auto" size={64} />
           <h1 className="text-3xl font-headline text-gold-gradient">Estúdio não encontrado</h1>
-          <p className="text-muted-foreground italic">O link que você acessou parece estar incorreto ou o estúdio não existe.</p>
+          <p className="text-muted-foreground italic">{perfilError || "O link que você acessou parece estar incorreto ou o estúdio não existe."}</p>
           <Button onClick={() => window.location.href = '/'} className="mt-4 rounded-full px-8">Voltar ao Início</Button>
         </div>
       </div>
@@ -817,6 +819,13 @@ export default function DynamicBookingPage({ params }: { params: Promise<{ slug:
                     {loading ? <Loader2 className="animate-spin" size={20} /> : "Agendar"}
                   </Button>
                 </div>
+
+                {submitError && (
+                  <div className="flex items-start gap-3 bg-destructive/10 border border-destructive/40 text-destructive p-4 rounded-2xl">
+                    <AlertCircle size={18} className="shrink-0 mt-0.5" />
+                    <p className="text-sm font-semibold leading-relaxed">{submitError}</p>
+                  </div>
+                )}
               </div>
             )}
 

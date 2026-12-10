@@ -1,5 +1,16 @@
 name: Agendamento de Lembretes I Lash Studio
 
+# AGENDADOR DOS LEMBRETES: este workflow do GitHub Actions é o único
+# agendador dos lembretes (resumo diário às 08:00 e lembrete 2h antes).
+# Ele roda a cada 15 minutos porque o lembrete de 2h usa uma janela de
+# ±10 min — com 1 execução por dia ele quase nunca acertaria.
+# O cron da Vercel (vercel.json) foi removido: além de rodar só 1x/dia
+# no plano Hobby, a Vercel não envia o header Authorization Bearer
+# que a rota /api/cron/reminders exige, então ele sempre retornava 401.
+# Requisito: o secret CRON_SECRET precisa existir nos Secrets do
+# repositório (GitHub) com o MESMO valor da variável CRON_SECRET
+# configurada na Vercel.
+
 on:
   schedule:
     # Roda a cada 15 minutos
@@ -12,5 +23,5 @@ jobs:
     steps:
       - name: Chamar API de Lembretes na Vercel
         run: |
-          curl -X GET "https://ilash-studio.vercel.app/api/cron/reminders" \
+          curl -X GET "https://ilash-studio-oficial.vercel.app/api/cron/reminders" \
           -H "Authorization: Bearer ${{ secrets.CRON_SECRET }}"

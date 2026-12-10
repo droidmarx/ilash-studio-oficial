@@ -12,8 +12,11 @@ export async function POST(request: Request) {
   try {
     const { userId, adminToken } = await request.json();
 
-    // 1. Validar Token de Super Admin (bypass estático usado no projeto)
-    if (adminToken !== 'ilash105046') {
+    // 1. Validar Token de Super Admin: o valor vive SOMENTE na variável
+    // de ambiente server-only SUPER_ADMIN_TOKEN (Vercel). Sem ela
+    // configurada, ninguém passa por aqui — não há token embutido no código.
+    const superAdminToken = process.env.SUPER_ADMIN_TOKEN;
+    if (!superAdminToken || adminToken !== superAdminToken) {
       return NextResponse.json({ error: 'Não autorizado. Token inválido.' }, { status: 401 });
     }
 

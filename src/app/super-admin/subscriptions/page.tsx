@@ -41,7 +41,7 @@ export default function SubscriptionsPage() {
     async function loadData() {
       try {
         const { data: { session } } = await supabase.auth.getSession();
-        const token = session?.access_token || 'ilash105046';
+        const token = session?.access_token || '';
         const { data, error } = await fetchAllSubscriptions(token);
         if (error) throw new Error(error);
         setSubscriptions(data || []);

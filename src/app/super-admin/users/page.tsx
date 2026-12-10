@@ -89,7 +89,7 @@ export default function UsersManagementPage() {
 
   useEffect(() => {
     supabase.auth.getSession().then(({ data: { session } }) => {
-      setAdminToken(session?.access_token || 'ilash105046');
+      setAdminToken(session?.access_token || '');
     });
   }, []);
 
@@ -98,7 +98,7 @@ export default function UsersManagementPage() {
     setError(false);
     try {
       const { data: { session } } = await supabase.auth.getSession();
-      const token = session?.access_token || 'ilash105046';
+      const token = session?.access_token || '';
       
       const { data, error: fetchError } = await fetchAllUsers(token, searchTerm, statusFilter);
       
@@ -146,7 +146,7 @@ export default function UsersManagementPage() {
   const handleUpdateRole = async (userId: string, newRole: string) => {
     try {
       const { data: { session } } = await supabase.auth.getSession();
-      const token = session?.access_token || 'ilash105046';
+      const token = session?.access_token || '';
       
       const res = await updateUserRole(token, userId, newRole);
       if (res.error) throw new Error(res.error);
@@ -164,7 +164,7 @@ export default function UsersManagementPage() {
     if (!editingPriceUser) return;
     try {
       const { data: { session } } = await supabase.auth.getSession();
-      const token = session?.access_token || 'ilash105046';
+      const token = session?.access_token || '';
       const price = parseFloat(newPrice.replace(',', '.'));
       
       if (isNaN(price)) {

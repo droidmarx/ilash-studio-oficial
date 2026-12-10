@@ -4,8 +4,12 @@ import { getSupabaseAdmin } from '@/lib/supabaseAdmin';
 import { createClient } from '@supabase/supabase-js';
 
 async function checkAdmin(token: string) {
-    // 🛡️ Super-Admin Bypass com senha estática
-    if (token === 'ilash105046') return true;
+    // Bypass por token de super-admin: o valor vive SOMENTE na variável
+    // de ambiente server-only SUPER_ADMIN_TOKEN (Vercel). Não há nenhum
+    // valor embutido no código — sem a variável configurada, o bypass
+    // simplesmente não existe e só vale a checagem de role abaixo.
+    const superAdminToken = process.env.SUPER_ADMIN_TOKEN;
+    if (superAdminToken && token === superAdminToken) return true;
 
     try {
         const supabaseUrl = process.env.NEXT_PUBLIC_SUPABASE_URL || '';

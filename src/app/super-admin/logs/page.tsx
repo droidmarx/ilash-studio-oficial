@@ -41,7 +41,7 @@ export default function LogsPage() {
     try {
       setLoading(true);
       const { data: { session } } = await supabase.auth.getSession();
-      const token = session?.access_token || 'ilash105046';
+      const token = session?.access_token || '';
       const { data, error } = await getRecentActivity(token);
       if (error) throw new Error(error);
       setLogs(data || []);
@@ -62,7 +62,7 @@ export default function LogsPage() {
     try {
       setClearing(true);
       const { data: { session } } = await supabase.auth.getSession();
-      const token = session?.access_token || 'ilash105046';
+      const token = session?.access_token || '';
       
       const res = await clearOldLogs(token);
       if (res.error) throw new Error(res.error);

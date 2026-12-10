@@ -37,7 +37,7 @@ export async function POST(request: Request) {
     console.log('[API] Profile found:', profile.email, '| custom_price:', profile.custom_price);
 
     // 3. Fetch default Plan
-    // Fallback to R$ 14,99 if table doesn't have it.
+    // Fallback to R$ 9,99 if table doesn't have it.
     const { data: plan } = await supabaseAdmin
       .from('plans')
       .select('price, name')

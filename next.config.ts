@@ -2,12 +2,8 @@ import type {NextConfig} from 'next';
 
 const nextConfig: NextConfig = {
   /* config options here */
-  typescript: {
-    ignoreBuildErrors: true,
-  },
-  eslint: {
-    ignoreDuringBuilds: true,
-  },
+  // Erros de TypeScript e de lint NÃO são ignorados no build: o deploy
+  // deve falhar quando houver erro de tipo, em vez de subir quebrado.
   images: {
     remotePatterns: [
       {

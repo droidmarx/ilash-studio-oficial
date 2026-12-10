@@ -1,4 +1,5 @@
 import { NextResponse } from 'next/server';
+import { createHmac, timingSafeEqual } from 'node:crypto';
 import { supabaseAdmin } from '@/lib/supabaseAdmin';
 import { mpClient, payment } from '@/lib/mercadopago';
 
@@ -14,6 +15,45 @@ async function getPreapprovalDetails(id: string) {
     throw new Error(`Failed to fetch preapproval: ${response.statusText}`);
   }
   return response.json();
+}
+
+/**
+ * Valida a assinatura do webhook do Mercado Pago (header x-signature).
+ * O Mercado Pago assina com HMAC-SHA256 do manifesto
+ * `id:{data.id};request-id:{x-request-id};ts:{ts}`, usando o segredo
+ * de webhook gerado no painel do Mercado Pago (env
+ * MERCADOPAGO_WEBHOOK_SECRET — diferente do access token).
+ * Sem o segredo configurado, o evento ainda é aceito (compatibilidade),
+ * mas um aviso é registrado — e cada evento continua sendo reconferido
+ * na API do Mercado Pago antes de alterar qualquer status.
+ */
+function validarAssinaturaMP(request: Request, body: any): boolean {
+  const secret = process.env.MERCADOPAGO_WEBHOOK_SECRET;
+  if (!secret) {
+    console.warn('[Webhook MP] MERCADOPAGO_WEBHOOK_SECRET não configurado — assinatura x-signature não validada.');
+    return true;
+  }
+
+  const signature = request.headers.get('x-signature');
+  const requestId = request.headers.get('x-request-id');
+  if (!signature || !requestId) return false;
+
+  const ts = signature.split(',').find((p) => p.trim().startsWith('ts='))?.split('=')[1];
+  const v1 = signature.split(',').find((p) => p.trim().startsWith('v1='))?.split('=')[1];
+  if (!ts || !v1) return false;
+
+  const dataId =
+    body?.data?.id?.toString() ||
+    new URL(request.url).searchParams.get('data.id') ||
+    '';
+  const manifest = `id:${dataId};request-id:${requestId};ts:${ts}`;
+  const expected = createHmac('sha256', secret).update(manifest).digest('hex');
+
+  try {
+    return timingSafeEqual(Buffer.from(expected), Buffer.from(v1));
+  } catch {
+    return false;
+  }
 }
 
 export async function POST(request: Request) {
@@ -33,6 +73,12 @@ export async function POST(request: Request) {
       return NextResponse.json({ error: 'Missing identifying fields' }, { status: 400 });
     }
 
+    // 0. Validação da assinatura do Mercado Pago (quando o segredo existe).
+    if (!validarAssinaturaMP(request, body)) {
+      console.error('[Webhook] Assinatura x-signature inválida para o evento:', eventId);
+      return NextResponse.json({ error: 'Invalid signature' }, { status: 401 });
+    }
+
     // 1. Idempotency Check using payment_logs
     const { data: existingLog } = await supabaseAdmin
       .from('payment_logs')
@@ -45,9 +91,43 @@ export async function POST(request: Request) {
       return NextResponse.json({ status: 'ok', message: 'Already processed' });
     }
 
+    // 2. Registra o evento ANTES de processar: se o servidor cair no
+    // meio do processamento, a redelivery do Mercado Pago encontra o
+    // log e não reprocessa (a coluna event_id é UNIQUE). O
+    // subscription_id é preenchido ao final, quando conhecido.
+    const { data: logRow, error: logError } = await supabaseAdmin
+      .from('payment_logs')
+      .insert({
+        event_id: eventId,
+        event_type: eventType,
+        subscription_id: null,
+        payload: body
+      })
+      .select('id')
+      .single();
+
+    if (logError) {
+      // Corrida com outra entrega do mesmo evento: o UNIQUE de event_id
+      // barrou o insert — o outro processamento já está cuidando dele.
+      if ((logError as any).code === '23505') {
+        console.log(`[Webhook] Event ${eventId} already being processed.`);
+        return NextResponse.json({ status: 'ok', message: 'Already processed' });
+      }
+      console.error('[Webhook] Falha ao registrar o log de idempotência:', logError);
+      return NextResponse.json({ error: 'Failed to register event' }, { status: 500 });
+    }
+
+    // Em caso de falha de verificação (400), o log é removido para que
+    // a redelivery do Mercado Pago possa tentar de novo.
+    const descartarLog = async () => {
+      if (logRow?.id) {
+        await supabaseAdmin.from('payment_logs').delete().eq('id', logRow.id);
+      }
+    };
+
     let subscription_id = null;
 
-    // 2. API Verification
+    // 3. API Verification
     console.log(`[Webhook] Processing event: ${eventType} | ID: ${dataObjId}`);
 
     if (eventType === 'subscription_preapproval' || eventType === 'created' || eventType === 'updated') {
@@ -57,6 +137,7 @@ export async function POST(request: Request) {
         preapproval = await getPreapprovalDetails(dataObjId);
       } catch (err) {
         console.error('Failed to verify preapproval event with MP API:', err);
+        await descartarLog();
         return NextResponse.json({ error: 'Verification failed' }, { status: 400 });
       }
 
@@ -128,19 +209,18 @@ export async function POST(request: Request) {
         }
       } catch (err) {
         console.error('Failed to verify payment event with MP API:', err);
+        await descartarLog();
         return NextResponse.json({ error: 'Payment verification failed' }, { status: 400 });
       }
     }
 
-    // 3. Log the event for idempotency
-    await supabaseAdmin
-      .from('payment_logs')
-      .insert({
-        event_id: eventId,
-        event_type: eventType,
-        subscription_id: subscription_id,
-        payload: body
-      });
+    // 4. Completa o log de idempotência com a assinatura vinculada.
+    if (logRow?.id && subscription_id) {
+      await supabaseAdmin
+        .from('payment_logs')
+        .update({ subscription_id })
+        .eq('id', logRow.id);
+    }
 
     return NextResponse.json({ status: 'ok' });
   } catch (error: any) {

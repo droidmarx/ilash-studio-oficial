@@ -21,6 +21,7 @@ export interface Perfil {
   logo_url?: string;
   avatar_url?: string;
   theme?: string;
+  role?: string;
   onboarding_completed?: boolean;
   trial_end?: string;
   subscription_status?: string;
@@ -426,9 +427,19 @@ export async function deleteRecipient(id: string): Promise<void> {
 }
 
 export async function getClients(): Promise<Client[]> {
+  // Filtro por tenant: só os agendamentos do usuário logado. Antes, a
+  // busca não filtrava user_id e dependia 100% do RLS — se a policy
+  // não estivesse aplicada no Supabase, um estúdio veria os
+  // agendamentos dos outros. Sem sessão, não retorna nada.
+  const {
+    data: { user },
+  } = await supabase.auth.getUser();
+  if (!user) return [];
+
   const { data, error } = await supabase
     .from('agendamentos')
     .select('*')
+    .eq('user_id', user.id)
     .order('data', { ascending: true });
   
   if (error) {

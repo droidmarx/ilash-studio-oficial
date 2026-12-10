@@ -157,8 +157,10 @@ export function SettingsModal({
   theme,
   toggleTheme
 }: SettingsModalProps) {
-  const { user, impersonatedUser } = useAuth()
-  const effectiveUserId = impersonatedUser?.id || user?.id;
+  const { user } = useAuth()
+  // A impersonação em-app foi removida do AuthContext (não existe mais
+  // `impersonatedUser`): o usuário efetivo é sempre o da sessão.
+  const effectiveUserId = user?.id;
   const [activeTab, setActiveTab] = useState("studio")
   const [recipients, setRecipients] = useState<Recipient[]>([])
   const [loading, setLoading] = useState(false)

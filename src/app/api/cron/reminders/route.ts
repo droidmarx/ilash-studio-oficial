@@ -6,6 +6,25 @@ import { toZonedTime } from 'date-fns-tz';
 
 export const dynamic = 'force-dynamic';
 
+// Busca paginada (lotes de 1000): sem limite, a rota trazia as tabelas
+// inteiras para a memória e degradava com o crescimento da base.
+async function fetchAllPaginado(tabela: string): Promise<any[]> {
+  const pageSize = 1000;
+  const rows: any[] = [];
+  let from = 0;
+  for (;;) {
+    const { data, error } = await supabaseAdmin
+      .from(tabela)
+      .select('*')
+      .range(from, from + pageSize - 1);
+    if (error) throw error;
+    rows.push(...(data || []));
+    if (!data || data.length < pageSize) break;
+    from += pageSize;
+  }
+  return rows;
+}
+
 export async function GET(request: Request) {
   const authHeader = request.headers.get('authorization');
   const expectedToken = `Bearer ${process.env.CRON_SECRET}`;
@@ -41,12 +60,17 @@ export async function GET(request: Request) {
       user_id: db.user_id
     });
 
-    const { data: clientsData, error: clientsError } = await supabaseAdmin.from('agendamentos').select('*');
-    if (clientsError) throw new Error('Erro ao buscar clientes');
+    let clientsData: any[];
+    let allConfigs: any[];
+    try {
+      clientsData = await fetchAllPaginado('agendamentos');
+      allConfigs = await fetchAllPaginado('configuracoes');
+    } catch {
+      throw new Error('Erro ao buscar clientes');
+    }
     const allClients = clientsData.map(mapToClient);
-    
-    const { data: allConfigs, error: configsError } = await supabaseAdmin.from('configuracoes').select('*');
-    if (configsError || !allConfigs) throw new Error('Erro ao buscar configurações');
+
+    if (!allConfigs) throw new Error('Erro ao buscar configurações');
 
     const configsByUser = allConfigs.reduce((acc: any, curr: any) => {
       if (!acc[curr.user_id]) acc[curr.user_id] = [];

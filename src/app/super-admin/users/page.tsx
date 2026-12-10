@@ -19,7 +19,6 @@ import {
   RefreshCcw,
   DollarSign,
   Users,
-  Avatar,
   CalendarDays
 } from 'lucide-react';
 import { Skeleton } from '@/components/ui/skeleton';
@@ -300,7 +299,7 @@ export default function UsersManagementPage() {
                <h3 className="text-lg font-bold text-foreground">Falha ao carregar</h3>
                <p className="text-sm text-muted-foreground">Ocorreu um erro ao buscar os usuários.</p>
              </div>
-             <Button onClick={loadUsers} variant="outline" className="gap-2 mt-2">
+             <Button onClick={() => loadUsers()} variant="outline" className="gap-2 mt-2">
                 <RefreshCcw size={16} /> Tentar Novamente
              </Button>
           </div>
@@ -377,7 +376,7 @@ export default function UsersManagementPage() {
                       <div className="flex flex-col">
                         <span className="text-xs font-bold text-foreground">{u.plan || 'Premium'}</span>
                         <span className="text-[10px] text-primary font-mono font-bold">
-                          R$ {Number(u.custom_price || 14.99).toFixed(2).replace('.', ',')}
+                          R$ {Number(u.custom_price || 9.99).toFixed(2).replace('.', ',')}
                         </span>
                       </div>
                     </TableCell>

@@ -43,10 +43,10 @@ export async function POST(request: Request) {
       .eq('name', 'Premium')
       .maybeSingle();
 
-    // Prioridade: Preço customizado > Preço do plano > Fallback 14.99
+    // Prioridade: Preço customizado > Preço do plano > Fallback 9.99
     const price = (profile.custom_price && profile.custom_price > 0) 
       ? Number(profile.custom_price) 
-      : (plan?.price || 14.99);
+      : (plan?.price || 9.99);
 
     // 3. Criação do Pagamento no Mercado Pago
     const paymentPayload = {

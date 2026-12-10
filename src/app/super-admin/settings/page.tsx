@@ -12,7 +12,8 @@ import {
   Eye,
   EyeOff,
   Database,
-  Lock
+  Lock,
+  Loader2
 } from 'lucide-react';
 import { Card, CardContent, CardDescription, CardHeader, CardTitle } from '@/components/ui/card';
 import { Input } from '@/components/ui/input';
@@ -122,7 +123,7 @@ export default function GlobalSettingsPage() {
                 </div>
                 <div className="space-y-2">
                   <Label className="text-[10px] font-black uppercase tracking-widest opacity-50">Preço Base (BRL)</Label>
-                  <Input type="number" defaultValue="14.99" className="bg-background/50 rounded-xl" />
+                  <Input type="number" defaultValue="9.99" className="bg-background/50 rounded-xl" />
                 </div>
               </div>
             </CardContent>

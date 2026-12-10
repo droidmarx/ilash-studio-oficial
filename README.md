@@ -114,6 +114,47 @@ Acesse: [http://localhost:9002](http://localhost:9002)
 
 ---
 
+## 🔐 Configuração obrigatória (produção)
+
+### Variáveis de ambiente
+Copie `.env.example` para `.env.local` e preencha. Na Vercel, configure as mesmas chaves em **Settings → Environment Variables** (Production + Preview):
+
+| Variável | Para que serve |
+| --- | --- |
+| `NEXT_PUBLIC_SUPABASE_URL` / `NEXT_PUBLIC_SUPABASE_ANON_KEY` | Conexão com o Supabase |
+| `SUPABASE_SERVICE_ROLE_KEY` | Backend (service role) — nunca exponha no navegador |
+| `TELEGRAM_BOT_TOKEN` | Token do bot do Telegram (@BotFather) |
+| `TELEGRAM_WEBHOOK_SECRET` | Segredo validado no webhook do Telegram (veja abaixo) |
+| `MERCADOPAGO_ACCESS_TOKEN` / `MERCADOPAGO_PUBLIC_KEY` | Assinaturas e Pix |
+| `MERCADOPAGO_WEBHOOK_SECRET` | Assinatura `x-signature` dos webhooks do Mercado Pago |
+| `SUPER_ADMIN_TOKEN` | Token do painel `/super-admin` e da rota de exclusão de usuário |
+| `CRON_SECRET` | Bearer token da rota `/api/cron/reminders` |
+| `ADMIN_CHAT_ID` | (opcional) Chat que recebe o aviso quando o cron falha |
+
+O app **não sobe** sem `NEXT_PUBLIC_SUPABASE_URL`, `NEXT_PUBLIC_SUPABASE_ANON_KEY` e `MERCADOPAGO_ACCESS_TOKEN` — ele falha no boot com erro claro, em vez de rodar com valores falsos.
+
+### Políticas (RLS) no Supabase
+Aplique no **SQL Editor** do Supabase, nesta ordem:
+1. `fix_public_booking.sql` — policies de dono para `perfis`, `agendamentos` e `configuracoes` (o agendamento público **não** abre o RLS: ele passa pelas rotas `/api/public/*`, que usam a service role no servidor).
+2. `schema_subscription.sql` — tabelas de assinaturas, `payment_logs` e demais policies.
+
+### Lembretes (cron)
+O agendador é o **GitHub Actions** (`.github/workflows/reminders.yml`), a cada 15 minutos — o lembrete de 2h antes precisa dessa frequência. O secret `CRON_SECRET` precisa existir nos **Secrets do repositório** com o **mesmo valor** da variável `CRON_SECRET` na Vercel. Não há cron na Vercel: ela não envia o header `Authorization` que a rota exige.
+
+### Webhook do Telegram (segredo)
+Depois de configurar `TELEGRAM_WEBHOOK_SECRET` na Vercel, registre o webhook novamente com o segredo (o Telegram passa a enviar o header `X-Telegram-Bot-Api-Secret-Token`, validado pela rota):
+
+```bash
+curl -X POST "https://api.telegram.org/bot<TELEGRAM_BOT_TOKEN>/setWebhook" \
+  -H "Content-Type: application/json" \
+  -d '{"url": "https://ilash-studio-oficial.vercel.app/api/telegram/webhook", "secret_token": "<TELEGRAM_WEBHOOK_SECRET>"}'
+```
+
+### Super-admin
+O acesso ao `/super-admin` exige login com role `super_admin` (ou o e-mail do dono). O token `SUPER_ADMIN_TOKEN` é um bypass de emergência para as server actions e para a exclusão de usuários — guarde-o fora do repositório. O token antigo, que estava fixo no código de um repositório público, foi revogado.
+
+---
+
 ## 📂 Estrutura principal
 
 ```text

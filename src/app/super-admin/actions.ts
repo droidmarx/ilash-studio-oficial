@@ -56,7 +56,7 @@ export async function getDashboardStats(token: string) {
             console.error('Erro parcial no dashboard:', { err1, err2, err3, err4, err5 });
         }
 
-        const monthlyRevenue = (revenueData || []).reduce((acc, curr) => acc + (Number(curr.custom_price) || 14.99), 0);
+        const monthlyRevenue = (revenueData || []).reduce((acc, curr) => acc + (Number(curr.custom_price) || 9.99), 0);
 
         return {
             data: {
@@ -116,7 +116,7 @@ export async function fetchAllUsers(token: string, searchTerm: string = '', stat
         }
 
         const { data: profiles, error } = await query;
-        let finalProfiles = profiles || [];
+        let finalProfiles: any[] = profiles || [];
         
         if (error) {
             console.warn('Busca completa de usuários falhou, tentando fallback seguro:', error.message);

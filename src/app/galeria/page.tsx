@@ -151,9 +151,25 @@ export default function GaleriaPage() {
               </div>
             ))}
           </div>
-          <p className="mt-4 text-center text-xs text-foreground/50">
-            Valor de cada modelo sob consulta — confirme no agendamento.
+          <p className="mt-4 text-center text-xs">
+            <span className="galeria-brilho">
+              ✨ Valor de cada modelo sob consulta — confirme no agendamento.
+            </span>
           </p>
+          <style>{`
+            @keyframes galeria-brilho {
+              0%, 100% { opacity: 0.6; text-shadow: 0 0 0 rgba(212, 175, 55, 0); }
+              50% { opacity: 1; text-shadow: 0 0 12px rgba(212, 175, 55, 0.75); }
+            }
+            .galeria-brilho {
+              color: rgb(212, 175, 55);
+              font-weight: 600;
+              animation: galeria-brilho 2.8s ease-in-out infinite;
+            }
+            @media (prefers-reduced-motion: reduce) {
+              .galeria-brilho { animation: none; opacity: 1; }
+            }
+          `}</style>
         </section>
 
         <section aria-label="Modelos de cílios">

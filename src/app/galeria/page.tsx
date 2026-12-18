@@ -105,7 +105,7 @@ export default function GaleriaPage() {
             priority
             unoptimized
           />
-          <h1 className="text-5xl md:text-7xl font-headline text-gold-gradient tracking-tight drop-shadow-xl">
+          <h1 className="text-5xl md:text-7xl font-headline text-gold-gradient tracking-tight drop-shadow-xl leading-[1.35] py-3 overflow-visible">
             Galeria de Trabalhos
           </h1>
           <p className="text-primary/70 text-[10px] md:text-xs font-bold tracking-[0.4em] uppercase">
@@ -133,7 +133,7 @@ export default function GaleriaPage() {
         </header>
 
         <section aria-label="Valores dos serviços">
-          <h2 className="text-3xl md:text-4xl font-headline text-gold-gradient text-center mb-6">
+          <h2 className="text-3xl md:text-4xl font-headline text-gold-gradient text-center mb-6 leading-[1.4] py-2 overflow-visible">
             Valores
           </h2>
           <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 max-w-3xl mx-auto">
@@ -157,7 +157,7 @@ export default function GaleriaPage() {
         </section>
 
         <section aria-label="Modelos de cílios">
-          <h2 className="text-3xl md:text-4xl font-headline text-gold-gradient text-center mb-6">
+          <h2 className="text-3xl md:text-4xl font-headline text-gold-gradient text-center mb-6 leading-[1.4] py-2 overflow-visible">
             Modelos
           </h2>
           <GaleriaModelos modelos={modelos} />

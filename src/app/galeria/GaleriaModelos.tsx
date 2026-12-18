@@ -223,6 +223,12 @@ export default function GaleriaModelos({ modelos }: { modelos: Modelo[] }) {
               >
                 Ver no Instagram →
               </a>
+              <a
+                href="/s/ilash"
+                className="mt-2 flex items-center justify-center rounded-full bg-gold-gradient px-6 py-3 text-sm font-black uppercase tracking-widest text-primary-foreground transition-transform duration-300 hover:scale-[1.03] active:scale-95"
+              >
+                📅 Agendar este modelo
+              </a>
             </div>
           </article>
         ))}
@@ -312,6 +318,12 @@ export default function GaleriaModelos({ modelos }: { modelos: Modelo[] }) {
                 ›
               </button>
             </div>
+            <a
+              href="/s/ilash"
+              className="inline-flex items-center justify-center rounded-full bg-gold-gradient px-8 py-3.5 text-sm font-black uppercase tracking-widest text-primary-foreground active:scale-95"
+            >
+              📅 Agendar agora
+            </a>
             <p className="text-xs text-white/50">
               Deslize para virar · aperte com dois dedos ou toque duas vezes
               para dar zoom · arraste a foto ampliada

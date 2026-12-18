@@ -124,6 +124,12 @@ export default function GaleriaPage() {
             </a>
             . Escolha o seu favorito e agende seu horário.
           </p>
+          <a
+            href="/s/ilash"
+            className="inline-flex items-center justify-center rounded-full bg-gold-gradient px-8 py-4 text-base font-black uppercase tracking-widest text-primary-foreground shadow-[0_10px_30px_rgba(0,0,0,0.35)] transition-transform duration-300 hover:scale-105 active:scale-95"
+          >
+            📅 Agendar agora
+          </a>
         </header>
 
         <section aria-label="Valores dos serviços">

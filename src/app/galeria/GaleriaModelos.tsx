@@ -2,6 +2,7 @@
 
 import Image from "next/image";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 
 export type Modelo = {
   nome: string;
@@ -234,13 +235,19 @@ export default function GaleriaModelos({ modelos }: { modelos: Modelo[] }) {
         ))}
       </div>
 
-      {modelo && aberta !== null && (
-        <div
-          role="dialog"
-          aria-modal="true"
-          aria-label={`Foto ampliada: ${modelo.nome}`}
-          className="fixed inset-0 z-[100] flex flex-col bg-black/95 text-white"
-        >
+      {modelo &&
+        aberta !== null &&
+        // Portal para o body: o backdrop-blur da página cria um bloco
+        // contentor para elementos fixed, o que prendia o lightbox à
+        // altura inteira da página (só o véu escuro aparecia na tela).
+        createPortal(
+          <div
+            role="dialog"
+            aria-modal="true"
+            aria-label={`Foto ampliada: ${modelo.nome}`}
+            className="fixed inset-0 z-[100] flex flex-col bg-black text-white"
+            style={{ height: "100dvh" }}
+          >
           <div className="flex items-center justify-between gap-3 px-4 py-3">
             <p className="text-sm font-bold">
               {aberta + 1} / {modelos.length} · {modelo.nome}
@@ -256,7 +263,7 @@ export default function GaleriaModelos({ modelos }: { modelos: Modelo[] }) {
           </div>
 
           <div
-            className="relative flex-1 touch-none select-none overflow-hidden"
+            className="relative min-h-0 flex-1 touch-none select-none overflow-hidden"
             onPointerDown={onPointerDown}
             onPointerMove={onPointerMove}
             onPointerUp={onPointerUp}
@@ -329,8 +336,9 @@ export default function GaleriaModelos({ modelos }: { modelos: Modelo[] }) {
               para dar zoom · arraste a foto ampliada
             </p>
           </div>
-        </div>
-      )}
+          </div>,
+          document.body,
+        )}
     </>
   );
 }

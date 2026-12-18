@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import Image from "next/image";
+import GaleriaModelos from "./GaleriaModelos";
 
 export const metadata: Metadata = {
   title: "Galeria de Trabalhos | I Lash Studio",
@@ -153,44 +154,7 @@ export default function GaleriaPage() {
           <h2 className="text-3xl md:text-4xl font-headline text-gold-gradient text-center mb-6">
             Modelos
           </h2>
-          <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-            {modelos.map((modelo) => (
-              <article
-                key={modelo.nome}
-                className="overflow-hidden bg-card/60 backdrop-blur-3xl border border-primary/20 rounded-[2rem] shadow-[0_20px_50px_rgba(0,0,0,0.3)] transition-transform duration-300 hover:scale-[1.02]"
-              >
-                <div className="relative aspect-square">
-                  <Image
-                    src={modelo.foto}
-                    alt={`Modelo ${modelo.nome} — I Lash Studio`}
-                    fill
-                    sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
-                    className="object-cover"
-                    unoptimized
-                  />
-                </div>
-                <div className="p-6 space-y-2">
-                  <div className="flex items-start justify-between gap-3">
-                    <h3 className="text-xl font-bold">{modelo.nome}</h3>
-                    <span className="shrink-0 rounded-full border border-primary/30 bg-primary/10 px-3 py-1 text-xs font-black uppercase tracking-widest text-primary">
-                      {modelo.valor}
-                    </span>
-                  </div>
-                  <p className="text-sm text-foreground/70">
-                    {modelo.descricao}
-                  </p>
-                  <a
-                    href={modelo.instagram}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="inline-block text-xs font-bold text-primary hover:underline"
-                  >
-                    Ver no Instagram →
-                  </a>
-                </div>
-              </article>
-            ))}
-          </div>
+          <GaleriaModelos modelos={modelos} />
         </section>
 
         <footer className="text-center space-y-3 pb-6">

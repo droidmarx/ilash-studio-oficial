@@ -14,6 +14,7 @@ function isPublicPath(pathname: string | null): boolean {
     pathname === '/register' ||
     pathname.startsWith('/s/') ||
     pathname === '/s' ||
+    pathname === '/galeria' ||
     pathname.startsWith('/anamnese/') ||
     pathname.startsWith('/admin')
   );

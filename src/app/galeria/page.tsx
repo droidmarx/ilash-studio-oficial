@@ -3,9 +3,32 @@ import Image from "next/image";
 import GaleriaModelos from "./GaleriaModelos";
 
 export const metadata: Metadata = {
+  metadataBase: new URL("https://ilash-studio-oficial.vercel.app"),
   title: "I Lash Studio | Extensão de Cílios em Indaiatuba - SP",
   description:
     "Vitrine da I Lash Studio em Indaiatuba: modelos de extensão de cílios com fotos reais (Brasileirinho, Fox, 5D, Fio a Fio, Lash Lifting), valores e agendamento online.",
+  openGraph: {
+    title: "I Lash Studio | Extensão de Cílios em Indaiatuba - SP",
+    description:
+      "Modelos de extensão de cílios com fotos reais, valores e agendamento online. R. Oreste Mazoni, 169 - Indaiatuba - SP.",
+    url: "/galeria",
+    siteName: "I Lash Studio",
+    locale: "pt_BR",
+    type: "website",
+    images: [
+      {
+        url: "/galeria/cilios-5d.jpg",
+        alt: "Modelo Cílios 5D — I Lash Studio",
+      },
+    ],
+  },
+  twitter: {
+    card: "summary_large_image",
+    title: "I Lash Studio | Extensão de Cílios em Indaiatuba - SP",
+    description:
+      "Modelos de extensão de cílios com fotos reais, valores e agendamento online.",
+    images: ["/galeria/cilios-5d.jpg"],
+  },
 };
 
 // Vitrine/portfólio público da I Lash Studio (mesmo endereço /galeria
@@ -187,6 +210,7 @@ export default function GaleriaPage() {
             <a href="#sobre" className="hover:text-primary">Sobre</a>
             <a href="#cuidados" className="hover:text-primary">Cuidados</a>
             <a href="#duvidas" className="hover:text-primary">Dúvidas</a>
+            <a href="#contato" className="hover:text-primary">Contato</a>
           </nav>
           <a
             href="/s/ilash"
@@ -401,6 +425,73 @@ export default function GaleriaPage() {
           </div>
         </section>
 
+        {/* Localização e contato */}
+        <section id="contato" aria-label="Localização e contato" className="scroll-mt-24 space-y-6">
+          <TituloSecao>Onde Estamos</TituloSecao>
+          <div className="mx-auto grid max-w-5xl grid-cols-1 gap-4 md:grid-cols-3">
+            <div className="space-y-3 rounded-[2rem] border border-primary/20 bg-card/60 p-6 text-center shadow-[0_20px_50px_rgba(0,0,0,0.3)] backdrop-blur-3xl">
+              <p className="text-[10px] font-black uppercase tracking-[0.3em] text-primary/60">
+                📍 Endereço
+              </p>
+              <p className="text-sm text-foreground/80">
+                R. Oreste Mazoni, 169
+                <br />
+                Nucleo Hab. Brg. Faria Lima
+                <br />
+                Indaiatuba - SP, 13345-416
+              </p>
+              <a
+                href="https://www.google.com/maps/search/?api=1&query=I+Lash+R.+Oreste+Mazoni%2C+169+-+Nucleo+Hab.+Brg.+Faria+Lima%2C+Indaiatuba+-+SP%2C+13345-416"
+                target="_blank"
+                rel="noopener noreferrer"
+                className="inline-flex items-center justify-center rounded-full border border-primary/40 px-6 py-3 text-xs font-black uppercase tracking-widest text-primary transition-transform duration-300 hover:scale-105 active:scale-95"
+              >
+                Abrir no mapa
+              </a>
+            </div>
+            <div className="space-y-3 rounded-[2rem] border border-primary/20 bg-card/60 p-6 text-center shadow-[0_20px_50px_rgba(0,0,0,0.3)] backdrop-blur-3xl">
+              <p className="text-[10px] font-black uppercase tracking-[0.3em] text-primary/60">
+                📱 Telefone / WhatsApp
+              </p>
+              <p className="text-lg font-black text-primary">(19) 98912-8693</p>
+              <div className="flex flex-col items-center gap-2">
+                <a
+                  href="https://wa.me/5519989128693"
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center justify-center rounded-full bg-gold-gradient px-6 py-3 text-xs font-black uppercase tracking-widest text-primary-foreground shadow-[0_10px_30px_rgba(0,0,0,0.35)] transition-transform duration-300 hover:scale-105 active:scale-95"
+                >
+                  Chamar no WhatsApp
+                </a>
+                <a
+                  href="tel:+5519989128693"
+                  className="text-xs font-bold text-primary hover:underline"
+                >
+                  Ligar agora
+                </a>
+              </div>
+            </div>
+            <div className="space-y-3 rounded-[2rem] border border-primary/20 bg-card/60 p-6 text-center shadow-[0_20px_50px_rgba(0,0,0,0.3)] backdrop-blur-3xl">
+              <p className="text-[10px] font-black uppercase tracking-[0.3em] text-primary/60">
+                🕗 Horários
+              </p>
+              <p className="text-sm text-foreground/80">
+                Segunda a sábado
+                <br />
+                <span className="text-lg font-black text-primary">8h às 18h</span>
+                <br />
+                Domingo: fechado
+              </p>
+              <a
+                href="/s/ilash"
+                className="inline-flex items-center justify-center rounded-full border border-primary/40 px-6 py-3 text-xs font-black uppercase tracking-widest text-primary transition-transform duration-300 hover:scale-105 active:scale-95"
+              >
+                📅 Agendar online
+              </a>
+            </div>
+          </div>
+        </section>
+
         {/* Instagram / chamada final */}
         <section aria-label="Instagram e agendamento" className="rounded-[3rem] border border-primary/20 bg-card/60 p-8 text-center shadow-[0_20px_50px_rgba(0,0,0,0.3)] backdrop-blur-3xl md:p-12">
           <div className="space-y-5">
@@ -450,6 +541,14 @@ export default function GaleriaPage() {
           />
           <p className="text-[10px] font-bold uppercase tracking-[0.4em] text-primary/40">
             I Lash Studio · Indaiatuba - SP
+          </p>
+          <p className="text-xs text-foreground/50">
+            R. Oreste Mazoni, 169 - Nucleo Hab. Brg. Faria Lima, Indaiatuba -
+            SP, 13345-416 ·{" "}
+            <a href="tel:+5519989128693" className="hover:text-primary">
+              (19) 98912-8693
+            </a>{" "}
+            · Seg a sáb, 8h às 18h
           </p>
         </footer>
       </div>

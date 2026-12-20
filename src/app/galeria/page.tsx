@@ -428,6 +428,10 @@ export default function GaleriaPage() {
         {/* Localização e contato */}
         <section id="contato" aria-label="Localização e contato" className="scroll-mt-24 space-y-6">
           <TituloSecao>Onde Estamos</TituloSecao>
+          <p className="mx-auto max-w-3xl rounded-full border border-primary/40 bg-card/60 px-6 py-3 text-center text-sm font-bold text-primary shadow-[0_20px_50px_rgba(0,0,0,0.3)] backdrop-blur-3xl md:text-base">
+            🎄 Horários de fim de ano: 24 e 31/12 até às 14h · 25/12 e 01/01
+            fechado · demais dias, seg a sáb 8h–18h
+          </p>
           <div className="mx-auto grid max-w-5xl grid-cols-1 gap-4 md:grid-cols-3">
             <div className="space-y-3 rounded-[2rem] border border-primary/20 bg-card/60 p-6 text-center shadow-[0_20px_50px_rgba(0,0,0,0.3)] backdrop-blur-3xl">
               <p className="text-[10px] font-black uppercase tracking-[0.3em] text-primary/60">
@@ -549,6 +553,10 @@ export default function GaleriaPage() {
               (19) 98912-8693
             </a>{" "}
             · Seg a sáb, 8h às 18h
+          </p>
+          <p className="text-xs font-bold text-primary/80">
+            🎄 Horários de fim de ano: 24 e 31/12 até às 14h · 25/12 e 01/01
+            fechado · demais dias, seg a sáb 8h–18h
           </p>
         </footer>
       </div>
